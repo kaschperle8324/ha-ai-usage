@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "ai_usage"
-VERSION: Final = "1.1.0"
+VERSION: Final = "1.1.1"
 
 CONF_PROVIDER: Final = "provider"
 CONF_ACCESS_TOKEN: Final = "access_token"

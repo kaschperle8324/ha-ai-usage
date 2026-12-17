@@ -62,3 +62,10 @@ def test_token_response():
         pass
     else:
         raise AssertionError
+
+
+def test_invalid_grant_detection():
+    assert api._is_invalid_grant(
+        '{"error": "invalid_grant", "error_description": "Refresh token expired"}'
+    )
+    assert not api._is_invalid_grant('{"error": "invalid_request"}')

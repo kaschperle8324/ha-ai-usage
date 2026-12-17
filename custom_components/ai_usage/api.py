@@ -17,7 +17,7 @@ from urllib.parse import urlencode
 
 import aiohttp
 
-USER_AGENT = "ha-ai-usage/1.1"
+USER_AGENT = "ha-ai-usage/1.1.1"
 TIMEOUT = aiohttp.ClientTimeout(total=30)
 
 
@@ -43,6 +43,11 @@ def _num(value: Any) -> float:
         return 0.0
 
 
+def _is_invalid_grant(text: str) -> bool:
+    """OAuth-Fehler erkennen, die eine neue Anmeldung erfordern."""
+    return "invalid_grant" in text
+
+
 async def _request(
     session: aiohttp.ClientSession,
     method: str,
@@ -65,6 +70,10 @@ async def _request(
                 raise RateLimitError("429: zu viele Anfragen")
             if resp.status >= 400:
                 text = await resp.text()
+                if resp.status == 400 and _is_invalid_grant(text):
+                    # Abgelaufenes oder widerrufenes Refresh-Token bzw. Code:
+                    # nur eine neue Anmeldung hilft, kein erneuter Versuch.
+                    raise AuthError(f"{resp.status}: {text[:200]}")
                 raise ApiError(f"{resp.status}: {text[:200]}")
             return await resp.json(content_type=None)
     except aiohttp.ClientError as err:
